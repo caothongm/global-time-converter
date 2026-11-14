@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17365d">
+  <meta name="description" content="International date and time converter referenced to Los Angeles, California, USA.">
+  <title>LA International World Clock</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #f2f5f9;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #17365d;
+    }
+    .container {
+      max-width: 1250px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 3px 15px #00000012;
+    }
+    .header {
+      background: #17365d;
+      color: white;
+      padding: 22px;
+      border-radius: 9px;
+      margin-bottom: 22px;
+    }
+    .header h1 { margin: 0; font-size: 27px; }
+    .header p { margin: 8px 0 0; color: #dce6f1; }
+    .reference {
+      background: #eaf2f8;
+      border-radius: 9px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .reference h2 { margin: 0 0 15px; font-size: 19px; }
+    .inputs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: end;
+    }
+    .field { flex: 1; min-width: 180px; }
+    label { display: block; font-weight: bold; margin-bottom: 7px; }
+    input {
+      width: 100%;
+      padding: 12px;
+      font-size: 17px;
+      border: 2px solid #b9cde0;
+      border-radius: 6px;
+      background: white;
+      color: #17365d;
+    }
+    button {
+      padding: 13px 20px;
+      border: none;
+      border-radius: 7px;
+      background: #1736dc;
+      color: white;
+      font-weight: bold;
+      font-size: 15px;
+      cursor: pointer;
+      min-height: 44px;
+    }
+    button:hover { background: #1029a8; }
+    .status { margin: 12px 0 0; color: #42617e; font-size: 13px; }
+    .table-wrap { overflow-x: auto; border: 1px solid #d8e0e8; border-radius: 8px; }
+    table { width: 100%; min-width: 850px; border-collapse: collapse; }
+    th {
+      background: #d9eaf7;
+      color: #17365d;
+      padding: 13px 10px;
+      text-align: left;
+      white-space: nowrap;
+    }
+    td { padding: 11px 10px; border-bottom: 1px solid #e3e9ef; }
+    tbody tr:nth-child(even) { background: #f5f9fc; }
+    tbody tr.la-row { background: #17365d; color: white; font-weight: bold; }
+    td:nth-child(2), td:nth-child(3), td:nth-child(4),
+    th:nth-child(2), th:nth-child(3), th:nth-child(4) {
+      text-align: center;
+      white-space: nowrap;
+    }
+    .footer-note {
+      margin-top: 18px;
+      text-align: center;
+      color: #667788;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .business-footer {
+      max-width: 1250px;
+      margin: 20px auto 0;
+      padding: 15px 10px 18px;
+      text-align: center;
+      color: #17365d;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+    .business-footer a { color: #17365d; text-decoration: none; }
+    @media (max-width: 600px) {
+      body { padding: 8px; }
+      .container { padding: 12px; }
+      .header { padding: 18px; }
+      .header h1 { font-size: 21px; }
+      .inputs { flex-direction: column; align-items: stretch; }
+      .field, .reset { width: 100%; }
+      .reference { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>🌎 DATE &amp; TIME CONVERTER</h1>
+      <p>Referenced to Los Angeles, California, USA</p>
+    </header>
+
+    <section class="reference" aria-labelledby="reference-title">
+      <h2 id="reference-title">Los Angeles / California / USA</h2>
+      <div class="inputs">
+        <div class="field">
+          <label for="laDate">Los Angeles Date</label>
+          <input type="date" id="laDate">
+        </div>
+        <div class="field">
+          <label for="laTime">Los Angeles Time</label>
+          <input type="time" id="laTime" step="60">
+        </div>
+        <button class="reset" id="resetButton" type="button">↻ RESET TO CURRENT LA TIME</button>
+      </div>
+      <div class="status" id="status" role="status" aria-live="polite">Loading international clocks...</div>
+    </section>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>City</th>
+            <th>Converted Date</th>
+            <th>Converted Time</th>
+            <th>Current Local Date &amp; Time</th>
+          </tr>
+        </thead>
+        <tbody id="cityTable">
+          <tr><td colspan="4" class="loading">Loading international clocks...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="footer-note">
+      Time-zone calculations use official IANA time-zone identifiers.<br>
+      LA International World Clock
+    </div>
+  </main>
+
+  <footer class="business-footer">
+    <div>© 2026 Thong Cao Realty Group LLC</div>
+    <div>Contact: <a href="tel:+16784042133">678 404 2133</a></div>
+  </footer>
+
+  <script>
+    // City, country, IANA time-zone identifier
+    const CITIES = [
+      ['Honolulu', 'USA', 'Pacific/Honolulu'],
+      ['Los Angeles', 'USA', 'America/Los_Angeles'],
+      ['Vancouver', 'Canada', 'America/Vancouver'],
+      ['Chicago', 'USA', 'America/Chicago'],
+      ['Austin', 'Texas', 'America/Chicago'],
+      ['New York', 'USA', 'America/New_York'],
+      ['Toronto', 'Canada', 'America/Toronto'],
+      ['London', 'UK', 'Europe/London'],
+      ['Rome', 'Italy', 'Europe/Rome'],
+      ['Paris', 'France', 'Europe/Paris'],
+      ['Berlin', 'Germany', 'Europe/Berlin'],
+      ['Amsterdam', 'Netherlands', 'Europe/Amsterdam'],
+      ['Brussels', 'Belgium', 'Europe/Brussels'],
+      ['Bangkok', 'Thailand', 'Asia/Bangkok'],
+      ['Ha Noi', 'Vietnam', 'Asia/Ho_Chi_Minh'],
+      ['Phnom Penh', 'Cambodia', 'Asia/Phnom_Penh'],
+      ['Vientiane', 'Laos', 'Asia/Vientiane'],
+      ['Jakarta', 'Indonesia', 'Asia/Jakarta'],
+      ['Singapore', 'Singapore', 'Asia/Singapore'],
+      ['Hong Kong', 'China SAR', 'Asia/Hong_Kong'],
+      ['Beijing', 'China', 'Asia/Shanghai'],
+      ['Manila', 'Philippines', 'Asia/Manila'],
+      ['Tokyo', 'Japan', 'Asia/Tokyo'],
+      ['Seoul', 'South Korea', 'Asia/Seoul'],
+      ['Guam', 'Pacific', 'Pacific/Guam'],
+      ['Sydney', 'Australia', 'Australia/Sydney']
+    ];
+
+    const dateInput = document.getElementById('laDate');
+    const timeInput = document.getElementById('laTime');
+    const statusBox = document.getElementById('status');
+    const tableBody = document.getElementById('cityTable');
+    const REFERENCE_ZONE = 'America/Los_Angeles';
+
+    function partsFor(date, timeZone) {
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone,
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit',
+        hourCycle: 'h23'
+      }).formatToParts(date);
+      return Object.fromEntries(parts.map(part => [part.type, part.value]));
+    }
+
+    // Convert a wall-clock date/time in Los Angeles into a real instant.
+    // Iterative correction also accounts for daylight-saving-time offsets.
+    function wallTimeToInstant(dateString, timeString, timeZone) {
+      const [year, month, day] = dateString.split('-').map(Number);
+      const [hour, minute] = timeString.split(':').map(Number);
+      const desired = Date.UTC(year, month - 1, day, hour, minute, 0);
+      let guess = desired;
+      for (let i = 0; i < 4; i++) {
+        const actual = partsFor(new Date(guess), timeZone);
+        const represented = Date.UTC(
+          Number(actual.year), Number(actual.month) - 1, Number(actual.day),
+          Number(actual.hour), Number(actual.minute), Number(actual.second)
+        );
+        const difference = desired - represented;
+        if (difference === 0) break;
+        guess += difference;
+      }
+      return new Date(guess);
+    }
+
+    function utcOffsetMinutes(date, timeZone) {
+      const p = partsFor(date, timeZone);
+      const asUtc = Date.UTC(
+        Number(p.year), Number(p.month) - 1, Number(p.day),
+        Number(p.hour), Number(p.minute), Number(p.second)
+      );
+      return (asUtc - date.getTime()) / 60000;
+    }
+
+    function formatDate(date, timeZone) {
+      return new Intl.DateTimeFormat('en-US', {
+        timeZone, weekday: 'short', month: 'short', day: '2-digit', year: 'numeric'
+      }).format(date);
+    }
+
+    function formatTime(date, timeZone) {
+      return new Intl.DateTimeFormat('en-US', {
+        timeZone, hour: '2-digit', minute: '2-digit', hour12: true
+      }).format(date);
+    }
+
+    function formatCurrent(date, timeZone) {
+      return new Intl.DateTimeFormat('en-US', {
+        timeZone, weekday: 'long', month: 'long', day: '2-digit', year: 'numeric',
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
+      }).format(date);
+    }
+
+    function getCurrentLA() {
+      const now = new Date();
+      const p = partsFor(now, REFERENCE_ZONE);
+      return {
+        date: `${p.year}-${p.month}-${p.day}`,
+        time: `${p.hour}:${p.minute}`
+      };
+    }
+
+    function convertCities() {
+      const date = dateInput.value;
+      const time = timeInput.value;
+      if (!date || !time) {
+        statusBox.textContent = 'Please enter both date and time.';
+        return;
+      }
+
+      const convertedInstant = wallTimeToInstant(date, time, REFERENCE_ZONE);
+      const now = new Date();
+      const orderedCities = [...CITIES].sort((a, b) =>
+        utcOffsetMinutes(now, a[2]) - utcOffsetMinutes(now, b[2])
+      );
+
+      tableBody.replaceChildren();
+      for (const [city, country, zone] of orderedCities) {
+        const row = document.createElement('tr');
+        if (city === 'Los Angeles') row.className = 'la-row';
+        const values = [
+          `${city}, ${country}`,
+          formatDate(convertedInstant, zone),
+          formatTime(convertedInstant, zone),
+          formatCurrent(now, zone)
+        ];
+        for (const value of values) {
+          const cell = document.createElement('td');
+          cell.textContent = value;
+          row.appendChild(cell);
+        }
+        tableBody.appendChild(row);
+      }
+
+      statusBox.textContent =
+        `26 cities updated successfully. Reference: Los Angeles · ${date} ${time}`;
+    }
+
+    function resetCurrentLA() {
+      const current = getCurrentLA();
+      dateInput.value = current.date;
+      timeInput.value = current.time;
+      convertCities();
+    }
+
+    dateInput.addEventListener('change', convertCities);
+    timeInput.addEventListener('change', convertCities);
+    document.getElementById('resetButton').addEventListener('click', resetCurrentLA);
+
+    resetCurrentLA();
+    // Refresh the Current Local Date & Time column once per minute.
+    setInterval(convertCities, 60000);
+  </script>
+</body>
+</html>
