@@ -1,41 +1,24 @@
-LA INTERNATIONAL WORLD CLOCK — GITHUB PAGES
 
-This is a static-hosting version of your Google Apps Script World Clock.
-It keeps the 26 cities and uses the browser's built-in IANA time-zone database.
-It does not need Code.gs, Google Apps Script, or google.script.run.
+# GLOBAL TIME CONVERTER
 
-PUBLISH WITH GITHUB PAGES
+An international date and time converter featuring 36 cities around the world.
 
-1. Sign in to https://github.com
-2. Create a new PUBLIC repository named:
-   la-international-world-clock
-3. Upload index.html and .nojekyll to the top level of the repository.
-   (README.txt is optional.)
-4. Open the repository's Settings tab.
-5. Select Pages in the left menu.
-6. Under Build and deployment, choose:
-   Source: Deploy from a branch
-   Branch: main
-   Folder: / (root)
-7. Click Save.
-8. Wait for GitHub Pages to finish publishing. Then open the URL shown in
-   Settings > Pages. It will normally look like:
-   https://YOUR-GITHUB-USERNAME.github.io/la-international-world-clock/
+## Features
 
-TESTING
+- Select any of 36 cities as your reference city.
+- Convert dates and times across international time zones.
+- Automatically account for daylight saving time.
+- Display current local date and time for every city.
+- Reset to the current time of the selected reference city.
+- Browser-based conversion using official IANA time-zone identifiers.
 
-- Open the published link in Safari or Chrome.
-- Change the Los Angeles date and time and confirm the 26 city rows update.
-- Tap RESET TO CURRENT LA TIME.
-- Test the link from a Facebook post and choose Open in external browser if needed.
+## Website
 
-NOTES
+https://caothongm.github.io/global-time-converter/
 
-- Keep the existing Google Apps Script project as a backup; this package does
-  not modify it.
-- A GitHub Pages repository on GitHub Free must be public. Anything uploaded
-  to a public repository can be viewed by others. Do not upload secrets or
-  private information.
-- GitHub Pages is static hosting. This clock is suitable because all conversion
-  calculations happen in each visitor's browser. Review GitHub's Pages terms
-  before using it for a site primarily intended to run a commercial business.
+## Hosting
+
+Hosted free with GitHub Pages.
+
+© 2026 Thong Cao Realty Group LLC
+Contact: 678 404 2133
