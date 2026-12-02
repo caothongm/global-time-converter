@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#17365d">
-  <meta name="description" content="International date and time converter referenced to Los Angeles, California, USA.">
-  <title>LA International World Clock</title>
+  <meta name="description" content="International date and time converter with 36 selectable reference cities.">
+  <title>International Date &amp; Time Converter</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -47,7 +47,7 @@
     }
     .field { flex: 1; min-width: 180px; }
     label { display: block; font-weight: bold; margin-bottom: 7px; }
-    input {
+    input, select {
       width: 100%;
       padding: 12px;
       font-size: 17px;
@@ -80,7 +80,7 @@
     }
     td { padding: 11px 10px; border-bottom: 1px solid #e3e9ef; }
     tbody tr:nth-child(even) { background: #f5f9fc; }
-    tbody tr.la-row { background: #17365d; color: white; font-weight: bold; }
+    tbody tr.reference-row { background: #17365d; color: white; font-weight: bold; }
     td:nth-child(2), td:nth-child(3), td:nth-child(4),
     th:nth-child(2), th:nth-child(3), th:nth-child(4) {
       text-align: center;
@@ -118,22 +118,26 @@
 <body>
   <main class="container">
     <header class="header">
-      <h1>🌎 DATE &amp; TIME CONVERTER</h1>
-      <p>Referenced to Los Angeles, California, USA</p>
+      <h1>🌎 INTERNATIONAL DATE &amp; TIME CONVERTER</h1>
+      <p>Select any city as your reference time zone</p>
     </header>
 
     <section class="reference" aria-labelledby="reference-title">
-      <h2 id="reference-title">Los Angeles / California / USA</h2>
+      <h2 id="reference-title">Reference City</h2>
       <div class="inputs">
         <div class="field">
-          <label for="laDate">Los Angeles Date</label>
+          <label for="referenceCity">Select Reference City</label>
+          <select id="referenceCity" aria-label="Select reference city"></select>
+        </div>
+        <div class="field">
+          <label for="laDate" id="dateLabel">Reference City Date</label>
           <input type="date" id="laDate">
         </div>
         <div class="field">
-          <label for="laTime">Los Angeles Time</label>
+          <label for="laTime" id="timeLabel">Reference City Time</label>
           <input type="time" id="laTime" step="60">
         </div>
-        <button class="reset" id="resetButton" type="button">↻ RESET TO CURRENT LA TIME</button>
+        <button class="reset" id="resetButton" type="button">↻ RESET TO CURRENT REFERENCE TIME</button>
       </div>
       <div class="status" id="status" role="status" aria-live="polite">Loading international clocks...</div>
     </section>
@@ -166,41 +170,60 @@
   </footer>
 
   <script>
-    // City, country, IANA time-zone identifier
+    // City, country, IANA time-zone identifier. The first city is the default reference.
     const CITIES = [
-      ['Honolulu', 'USA', 'Pacific/Honolulu'],
       ['Los Angeles', 'USA', 'America/Los_Angeles'],
-      ['Vancouver', 'Canada', 'America/Vancouver'],
-      ['Chicago', 'USA', 'America/Chicago'],
-      ['Austin', 'Texas', 'America/Chicago'],
+      ['San Francisco', 'USA', 'America/Los_Angeles'],
       ['New York', 'USA', 'America/New_York'],
+      ['Chicago', 'USA', 'America/Chicago'],
+      ['Miami', 'USA', 'America/New_York'],
+      ['Honolulu', 'USA', 'Pacific/Honolulu'],
+      ['Vancouver', 'Canada', 'America/Vancouver'],
       ['Toronto', 'Canada', 'America/Toronto'],
+      ['Mexico City', 'Mexico', 'America/Mexico_City'],
       ['London', 'UK', 'Europe/London'],
-      ['Rome', 'Italy', 'Europe/Rome'],
       ['Paris', 'France', 'Europe/Paris'],
+      ['Rome', 'Italy', 'Europe/Rome'],
       ['Berlin', 'Germany', 'Europe/Berlin'],
       ['Amsterdam', 'Netherlands', 'Europe/Amsterdam'],
       ['Brussels', 'Belgium', 'Europe/Brussels'],
+      ['Dubai', 'UAE', 'Asia/Dubai'],
       ['Bangkok', 'Thailand', 'Asia/Bangkok'],
-      ['Ha Noi', 'Vietnam', 'Asia/Ho_Chi_Minh'],
+      ['Hanoi', 'Vietnam', 'Asia/Ho_Chi_Minh'],
       ['Phnom Penh', 'Cambodia', 'Asia/Phnom_Penh'],
       ['Vientiane', 'Laos', 'Asia/Vientiane'],
-      ['Jakarta', 'Indonesia', 'Asia/Jakarta'],
       ['Singapore', 'Singapore', 'Asia/Singapore'],
-      ['Hong Kong', 'China SAR', 'Asia/Hong_Kong'],
+      ['Hong Kong', 'China', 'Asia/Hong_Kong'],
       ['Beijing', 'China', 'Asia/Shanghai'],
-      ['Manila', 'Philippines', 'Asia/Manila'],
       ['Tokyo', 'Japan', 'Asia/Tokyo'],
       ['Seoul', 'South Korea', 'Asia/Seoul'],
-      ['Guam', 'Pacific', 'Pacific/Guam'],
-      ['Sydney', 'Australia', 'Australia/Sydney']
+      ['Jakarta', 'Indonesia', 'Asia/Jakarta'],
+      ['Manila', 'Philippines', 'Asia/Manila'],
+      ['Sydney', 'Australia', 'Australia/Sydney'],
+      ['Darwin', 'Australia', 'Australia/Darwin'],
+      ['Adelaide', 'Australia', 'Australia/Adelaide'],
+      ['Brisbane', 'Australia', 'Australia/Brisbane'],
+      ['Melbourne', 'Australia', 'Australia/Melbourne'],
+      ['Canberra', 'Australia', 'Australia/Sydney'],
+      ['Auckland', 'New Zealand', 'Pacific/Auckland'],
+      ['Guam', 'USA', 'Pacific/Guam'],
+      ['Saipan', 'Northern Mariana Islands', 'Pacific/Saipan']
     ];
 
+    // Explicitly connect the page elements to the JavaScript.
+    // This avoids relying on browser-specific automatic globals for element IDs.
+    const citySelect = document.getElementById('referenceCity');
     const dateInput = document.getElementById('laDate');
     const timeInput = document.getElementById('laTime');
     const statusBox = document.getElementById('status');
     const tableBody = document.getElementById('cityTable');
-    const REFERENCE_ZONE = 'America/Los_Angeles';
+    const referenceTitle = document.getElementById('reference-title');
+    const dateLabel = document.getElementById('dateLabel');
+    const timeLabel = document.getElementById('timeLabel');
+
+    function selectedReference() {
+      return CITIES.find(([city]) => city === citySelect.value) || CITIES[0];
+    }
 
     function partsFor(date, timeZone) {
       const parts = new Intl.DateTimeFormat('en-US', {
@@ -212,7 +235,7 @@
       return Object.fromEntries(parts.map(part => [part.type, part.value]));
     }
 
-    // Convert a wall-clock date/time in Los Angeles into a real instant.
+    // Convert a wall-clock date/time in the selected reference city into a real instant.
     // Iterative correction also accounts for daylight-saving-time offsets.
     function wallTimeToInstant(dateString, timeString, timeZone) {
       const [year, month, day] = dateString.split('-').map(Number);
@@ -260,13 +283,20 @@
       }).format(date);
     }
 
-    function getCurrentLA() {
+    function getCurrentReference() {
       const now = new Date();
-      const p = partsFor(now, REFERENCE_ZONE);
-      return {
-        date: `${p.year}-${p.month}-${p.day}`,
-        time: `${p.hour}:${p.minute}`
-      };
+      const zone = selectedReference()[2];
+      const p = partsFor(now, zone);
+      return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}` };
+    }
+
+    function updateReferenceLabels() {
+      const [city, country] = selectedReference();
+      const name = `${city} / ${country}`;
+      referenceTitle.textContent = name;
+      dateLabel.textContent = `${city} Date`;
+      timeLabel.textContent = `${city} Time`;
+      document.getElementById('resetButton').textContent = `↻ RESET TO CURRENT ${city.toUpperCase()} TIME`;
     }
 
     function convertCities() {
@@ -277,16 +307,18 @@
         return;
       }
 
-      const convertedInstant = wallTimeToInstant(date, time, REFERENCE_ZONE);
+      const reference = selectedReference();
+      const referenceZone = reference[2];
+      const convertedInstant = wallTimeToInstant(date, time, referenceZone);
       const now = new Date();
       const orderedCities = [...CITIES].sort((a, b) =>
-        utcOffsetMinutes(now, a[2]) - utcOffsetMinutes(now, b[2])
+        utcOffsetMinutes(now, a[2]) - utcOffsetMinutes(now, b[2]) || a[0].localeCompare(b[0])
       );
 
       tableBody.replaceChildren();
       for (const [city, country, zone] of orderedCities) {
         const row = document.createElement('tr');
-        if (city === 'Los Angeles') row.className = 'la-row';
+        if (city === reference[0]) row.className = 'reference-row';
         const values = [
           `${city}, ${country}`,
           formatDate(convertedInstant, zone),
@@ -302,21 +334,32 @@
       }
 
       statusBox.textContent =
-        `26 cities updated successfully. Reference: Los Angeles · ${date} ${time}`;
+        `${CITIES.length} cities updated successfully. Reference: ${reference[0]}, ${reference[1]} · ${date} ${time}`;
     }
 
-    function resetCurrentLA() {
-      const current = getCurrentLA();
+    function resetCurrentReference() {
+      updateReferenceLabels();
+      const current = getCurrentReference();
       dateInput.value = current.date;
       timeInput.value = current.time;
       convertCities();
     }
 
+    // Populate the selector with all 36 supported cities.
+    for (const [city, country] of CITIES) {
+      const option = document.createElement('option');
+      option.value = city;
+      option.textContent = `${city}, ${country}`;
+      citySelect.appendChild(option);
+    }
+    citySelect.value = 'Los Angeles';
+
     dateInput.addEventListener('change', convertCities);
     timeInput.addEventListener('change', convertCities);
-    document.getElementById('resetButton').addEventListener('click', resetCurrentLA);
+    citySelect.addEventListener('change', resetCurrentReference);
+    document.getElementById('resetButton').addEventListener('click', resetCurrentReference);
 
-    resetCurrentLA();
+    resetCurrentReference();
     // Refresh the Current Local Date & Time column once per minute.
     setInterval(convertCities, 60000);
   </script>
